@@ -2,31 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Ask Claude</title>
+  <title>Bank Statement Categorizer</title>
 </head>
 <body>
-  <h1>Ask Claude</h1>
-  <textarea id="question" rows="4" cols="60" placeholder="Enter your question..."></textarea>
-  <br>
-  <button onclick="ask()">Ask</button>
-  <div id="reply" style="margin-top:1em; white-space:pre-wrap;"></div>
+  <h1>Bank Statement Categorizer</h1>
+  <p>Upload a CSV bank statement to categorize spending.</p>
+  <input type="file" id="file" accept=".csv,text/csv">
+  <button onclick="analyze()">Analyze</button>
+  <div id="result" style="margin-top:1em; white-space:pre-wrap;"></div>
 
   <script>
-    async function ask() {
-      const question = document.getElementById('question').value.trim();
-      if (!question) return;
-      document.getElementById('reply').textContent = 'Thinking...';
+    async function analyze() {
+      const result = document.getElementById('result');
+      const file = document.getElementById('file').files[0];
+      if (!file) {
+        result.textContent = 'Please choose a CSV file first.';
+        return;
+      }
+
+      result.textContent = 'Reading file...';
+      const csv = await file.text();
+
+      result.textContent = 'Analyzing...';
       try {
         const res = await fetch('/api/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question }),
+          body: JSON.stringify({ csv }),
         });
         const data = await res.json();
-        document.getElementById('reply').textContent = data.reply || data.error;
+        if (!res.ok || data.error) {
+          result.textContent = 'Error: ' + (data.error || res.statusText);
+          return;
+        }
+        render(data);
       } catch (err) {
-        document.getElementById('reply').textContent = 'Error: ' + err.message;
+        result.textContent = 'Error: ' + err.message;
       }
+    }
+
+    function render(data) {
+      const result = document.getElementById('result');
+      result.innerHTML = '';
+
+      const total = document.createElement('h2');
+      total.textContent = 'Total spend: ' + data.totalSpend;
+      result.appendChild(total);
+
+      const list = document.createElement('ul');
+      for (const cat of data.categories) {
+        const li = document.createElement('li');
+        li.textContent = cat.name + ': ' + cat.total;
+        list.appendChild(li);
+      }
+      result.appendChild(list);
     }
   </script>
 </body>
