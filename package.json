@@ -1,0 +1,8 @@
+{
+  "name": "thursday-test",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.51.0"
+  }
+}

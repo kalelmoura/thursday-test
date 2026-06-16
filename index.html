@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ask Claude</title>
+</head>
+<body>
+  <h1>Ask Claude</h1>
+  <textarea id="question" rows="4" cols="60" placeholder="Enter your question..."></textarea>
+  <br>
+  <button onclick="ask()">Ask</button>
+  <div id="reply" style="margin-top:1em; white-space:pre-wrap;"></div>
+
+  <script>
+    async function ask() {
+      const question = document.getElementById('question').value.trim();
+      if (!question) return;
+      document.getElementById('reply').textContent = 'Thinking...';
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }),
+        });
+        const data = await res.json();
+        document.getElementById('reply').textContent = data.reply || data.error;
+      } catch (err) {
+        document.getElementById('reply').textContent = 'Error: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
